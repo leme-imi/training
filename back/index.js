@@ -37,6 +37,9 @@ async function verifyToken(token, ip) {
     response: token,
     remoteip: ip,
     sitekey: process.env.SITE_KEY,
+    // client_tokens: {
+    //   email_domain: "mail.ru"
+    // }
   };
 
   const params = new URLSearchParams(payload);
