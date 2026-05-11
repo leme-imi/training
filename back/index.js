@@ -37,7 +37,9 @@ async function verifyToken(token, ip) {
     response: token,
     remoteip: ip,
     sitekey: process.env.SITE_KEY,
-    host:"hcaptcha.local.com"
+    host:"hcaptcha.local.com",
+    behavior_type: "login",
+    reflection: true
     // ekey: "" No response returned
     // client_tokens: { No response returned
     //   email_domain: "mail.ru"
@@ -46,7 +48,7 @@ async function verifyToken(token, ip) {
 
   const params = new URLSearchParams(payload);
   const res = await fetch(
-    "https://api.hcaptcha.com/siteverify?behavior_type=login",
+    "https://api.hcaptcha.com/siteverify",
     { method: "POST", body: params },
   );
   const resJson = await res.json();
