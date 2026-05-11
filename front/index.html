@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script
+      src="https://js.hcaptcha.com/1/api.js?onload=onLoad&render=explicit"
+      async
+      defer
+    ></script>
+    <title>Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .page-container {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .login-container,
+        .token-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .token-container {
+            min-width: 600px;
+            
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .login-container h2,
+        .token-container h2 {
+            margin: 0 0 10px 0;
+        }
+
+        .login-container form,
+        .token-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .login-container input,
+        .token-container textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .token-container textarea {
+            resize: vertical;
+        }
+
+        .login-container button,
+        .token-container button {
+            padding: 10px;
+            background: #007BFF;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .login-container button:hover,
+        .token-container button:hover {
+            background: #0056b3;
+        }
+
+        .decoded-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 6px;
+            padding: 16px;
+            min-height: 300px;
+            max-height: 500px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 13px;
+            font-family: monospace;
+        }
+    </style>
+
+    <script type="text/javascript">
+      var onClose = function () {
+        console.log('hCaptcha Challenge is Hidden.');
+      };
+      var onOpen = function () {
+        console.log('hCaptcha Challenge is Visible.');
+      };
+
+      var onError = function () {
+        console.log('hCaptcha Encountered an Error.');
+      };
+
+      const onExpire = () => {
+        console.log('hCaptcha Response Token Expired.');
+      };
+      const onChalExpire = () => {
+        console.log('Displayed challenge timed out without answer.');
+      };
+
+      var onSuccess = function (response) {
+        console.log('hCaptcha Challenge was Passed.');
+        document.getElementById("tokenField").value = response;
+        document.getElementById("tokenField").hidden = false;
+      };
+
+      var onLoad = function () {
+        console.log('hCaptcha JS API Loaded.');
+
+        hcaptcha.render('hcaptcha', {
+          sitekey: 'a96cf0a8-169a-44d2-9ac0-af46bad037d0',
+          callback: onSuccess
+        });
+      };
+
+      var decodeToken = async function(e) {
+        console.log("decode token")
+        
+        const res = await fetch(
+            "http://hcaptcha.local.com:8000/decode",
+            { 
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    tokens: [
+                        document.getElementById("tokenInput").value
+                    ]
+                })
+            },
+        );
+        
+        const resJson = await res.json();
+        document.getElementById("decodedOutput").value = JSON.stringify(resJson[document.getElementById("tokenInput").value]?.data, null, 2)
+      }
+    </script>
+</head>
+
+<body>
+
+    <div class="page-container">
+
+        <div class="login-container">
+            <h2>Login</h2>
+
+            <form action="/login" method="POST">
+                <input type="text" name="username" placeholder="Username" required>
+
+                <input type="password" name="password" placeholder="Password" required>
+
+                <input type="text" id="tokenField" name="token" disabled hidden>
+                
+                <div id="hcaptcha">
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <div class="token-container">
+            <h2>Token Decoder</h2>
+
+            <div class="token-form">
+                <textarea
+                    id="tokenInput"
+                    placeholder="Paste token here..."></textarea>
+
+                <button type="button" onclick="decodeToken()">
+                    Decode Token
+                </button>
+            </div>
+
+            <textarea id="decodedOutput" class="decoded-output" placeholder="Waiting for token..."></textarea>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
