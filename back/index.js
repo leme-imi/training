@@ -37,7 +37,8 @@ async function verifyToken(token, ip) {
     response: token,
     remoteip: ip,
     sitekey: process.env.SITE_KEY,
-    // client_tokens: {
+    // ekey: "" No response returned
+    // client_tokens: { No response returned
     //   email_domain: "mail.ru"
     // }
   };
