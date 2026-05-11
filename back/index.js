@@ -33,10 +33,10 @@ app.post("/login", async (req, res) => {
 
 async function verifyToken(token, ip) {
   const payload = {
-    secret: "",
+    secret: process.env.SECRET_KEY,
     response: token,
     remoteip: ip,
-    sitekey: "",
+    sitekey: process.env.SITE_KEY,
   };
 
   const params = new URLSearchParams(payload);
@@ -58,7 +58,7 @@ app.post("/decode", async (req, res) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": ''
+        "x-api-key": process.env.X_API_KEY
       },
       body: JSON.stringify(req.body)
     },
